@@ -1,3 +1,4 @@
+# LEGO slot:3 autostart
 from hub import light_matrix, motion_sensor, sound, temperature
 import runloop, sys
 import motor_pair
@@ -480,8 +481,15 @@ class FLL2025UnearthedMissions(FLLBaseLib):
         await self.turn_left(70,speed=100)
         await self.move_forward(10)
         # do the next two together
-        await self.move_forward_async(15,200)
-        await self.first_arm_down (240,700)
+        #await self.move_forward_async(15,200)
+        #await self.first_arm_down (240,700)
+        
+        # Runs drive and arm simultaneously, and waits for both to finish
+        runloop.run(
+            self.move_forward(15, 200),
+            self.first_arm_down(240, 700)
+        )
+        
         await runloop.sleep_ms(100)
 
         # go back
