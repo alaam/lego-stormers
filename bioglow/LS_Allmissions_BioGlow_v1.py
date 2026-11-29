@@ -509,21 +509,28 @@ class FLL2026BioGlowMissions(FLLBaseLib):
         return
 
     async def mission_9_T_RP_30_Vine_Only(self): #Tangled and Reaching Roots
-        # await self.first_arm_reset()
-        # await self.first_arm_down(120)
         await self.first_arm_down()
-        # await self.first_arm_up(80)
-        # return
         await self.move_forward(22)
         await self.turn_right(84)
         await self.move_forward(72)
         await self.turn_left(78)
         await self.move_forward(8, 200)
-        # await self.move_forward_async(15,100,acc=300)
         await self.first_arm_up(140,200)
         await self.move_backward(2)
         await self.first_arm_down()
         await self.move_backward(8)
+
+        # next: reaching roots
+        await self.turn_right(45)
+        await self.move_backward(5)
+        await self.turn_right(90)
+        await self.move_backward(20)
+        await self.turn_right(45)
+        await self.move_backward(5)
+        await self.turn_right(116)
+        await self.second_arm_down()
+        await self.move_backward(20)
+        await self.second_arm_up(speed=1000)
 
     async def mission_9_T_30_LL_30(self): #Tangled and Lucky Leaves
         await self.first_arm_reset()
