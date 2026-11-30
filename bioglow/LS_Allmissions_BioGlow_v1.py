@@ -509,7 +509,7 @@ class FLL2026BioGlowMissions(FLLBaseLib):
         return
 
     async def mission_9_T_RP_30_Vine_Only(self): #Tangled and Reaching Roots
-        await self.first_arm_down()
+        # await self.first_arm_down()
         await self.move_forward(22)
         await self.turn_right(84)
         await self.move_forward(72)
@@ -520,17 +520,32 @@ class FLL2026BioGlowMissions(FLLBaseLib):
         await self.first_arm_down()
         await self.move_backward(8)
 
-        # next: reaching roots
+        # # next: reaching roots
+        # await self.turn_right(45)
+        # await self.move_backward(5)
+        # await self.turn_right(90)
+        # await self.move_backward(20)
+        # await self.turn_right(45)
+        # await self.move_backward(5)
+        # await self.turn_right(116)
+        # await self.second_arm_down(360)
+        # await self.move_backward(20)
+        # await self.second_arm_up(360, speed=1000)
+
+        # next: skylight + reaching roots
         await self.turn_right(45)
         await self.move_backward(5)
-        await self.turn_right(90)
-        await self.move_backward(20)
+        await self.turn_right(95)
+        await self.first_arm_up()
+        await self.move_forward(25)
+        await self.sleep(200)
+        await self.move_backward(45)
         await self.turn_right(45)
         await self.move_backward(5)
-        await self.turn_right(116)
-        await self.second_arm_down()
-        await self.move_backward(20)
-        await self.second_arm_up(speed=1000)
+        await self.turn_right(98)
+        await self.second_arm_down(360)
+        await self.move_backward(15)
+        await self.second_arm_up(360, speed=1000)
 
     async def mission_9_T_30_LL_30(self): #Tangled and Lucky Leaves
         await self.first_arm_reset()
