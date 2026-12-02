@@ -546,6 +546,7 @@ class FLL2026BioGlowMissions(FLLBaseLib):
         await self.second_arm_down(360)
         await self.move_backward(20)
         await self.second_arm_up(360, speed=1000)
+        await self.move_forward(80, velo=900, steer=2)
 
     async def mission_9_T_30_LL_30(self): #Tangled and Lucky Leaves
         await self.first_arm_reset()
@@ -738,8 +739,8 @@ async def main():
     race2=False
     race3=False
     race4=False
-    race5=False
-    race6=True
+    race5=True
+    race6=False
     race7=False
     race8=False
     race9=False
