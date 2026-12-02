@@ -738,8 +738,8 @@ async def main():
     race2=False
     race3=False
     race4=False
-    race5=True
-    race6=False
+    race5=False
+    race6=True
     race7=False
     race8=False
     race9=False
