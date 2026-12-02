@@ -513,7 +513,7 @@ class FLL2026BioGlowMissions(FLLBaseLib):
         await self.move_forward(22)
         await self.turn_right(84)
         await self.move_forward(72)
-        await self.turn_left(78)
+        await self.turn_left(80)
         await self.move_forward(8, 200)
         await self.first_arm_up(140,200)
         await self.move_backward(2)
@@ -542,9 +542,9 @@ class FLL2026BioGlowMissions(FLLBaseLib):
         await self.move_backward(45)
         await self.turn_right(45)
         await self.move_backward(5)
-        await self.turn_right(98)
+        await self.turn_right(102)
         await self.second_arm_down(360)
-        await self.move_backward(15)
+        await self.move_backward(20)
         await self.second_arm_up(360, speed=1000)
 
     async def mission_9_T_30_LL_30(self): #Tangled and Lucky Leaves
@@ -631,7 +631,6 @@ class FLL2026BioGlowMissions(FLLBaseLib):
 
 
     async def race1(self):
-        await self.mission_1_RF_30()
         pass
 
     async def race2(self):
@@ -641,20 +640,19 @@ class FLL2026BioGlowMissions(FLLBaseLib):
     async def race3(self):
         #await self.mission_13_CSL_20()
         # await self.mission_9_T_RP_30()
-        await self.mission_9_T_RP_30_Vine_Only()
+        await self.mission_9_DS_30()
         pass
 
     async def race4(self):
-        await self.mission_9_DS_30()
-
+        await self.mission_1_RF_30()
         pass
 
     async def race5(self):
-        await self.mission_2_ES_30()
+        await self.mission_9_T_RP_30_Vine_Only()
         pass
 
     async def race6(self):
-        await self.mission__LL_20_10()
+        await self.mission_2_ES_30()
         pass
 
     async def race7(self):
@@ -662,6 +660,7 @@ class FLL2026BioGlowMissions(FLLBaseLib):
         pass
 
     async def race8(self):
+        await self.mission__LL_20_10()
         #await self.mission_rasing_mast_30_20()
         pass
 
@@ -737,9 +736,9 @@ async def main():
     test=False
     race1=False
     race2=False
-    race3=True
+    race3=False
     race4=False
-    race5=False
+    race5=True
     race6=False
     race7=False
     race8=False
