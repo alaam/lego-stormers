@@ -1,4 +1,4 @@
-from hub import light_matrix, motion_sensor, sound, temperature
+from hub import light_matrix, motion_sensor, sound, temperature, button
 import runloop, sys
 import motor_pair
 import motor
@@ -11,7 +11,7 @@ from hub import port
 # Record the start time when the program begins
 start_time = time.ticks_ms()
 
-def myprint(*args, **kwargs):
+def myprint_(*args, **kwargs):
     # Calculate the elapsed time since the program started
     elapsed_ms = time.ticks_diff(time.ticks_ms(), start_time)
 
@@ -31,9 +31,9 @@ def myprint(*args, **kwargs):
     print('{}: {}'.format(timestamp, message))
 
 
-def myprint_(*args, **kwargs):
-    #pass
-    print(args,kwargs)
+def myprint(*args, **kwargs):
+    pass
+    #print(args,kwargs)
 
 class PIDController:
     def __init__(self, Kp, Ki, Kd):
@@ -86,8 +86,8 @@ class FLLBaseLib:
 
 
     # cm, this is a constant for your robot
-    WHEEL_CIRCUMFERENCE = 28 # Big Wheel circumference in cm
-    TRACK = 9 #11.2 # Big Wheel track in cm - please measure your own robot.
+    WHEEL_CIRCUMFERENCE = 28 #17.5 #28 # Big Wheel circumference in cm
+    TRACK = 9 #8 #9 #11.2 # Big Wheel track in cm - please measure your own robot.
 
 
     def follow_line(self,time_to_follow_in_ms):
@@ -128,10 +128,11 @@ class FLLBaseLib:
     # input must be in the same unit as WHEEL_CIRCUMFERENCE
     def deg_for_dist(self,distance_cm):
         # Add multiplier for gear ratio if needed
+        myprint("deg_for_dist: WHEEL_CIRCUMFERENCE:",FLLBaseLib.WHEEL_CIRCUMFERENCE)
         return int((distance_cm/FLLBaseLib.WHEEL_CIRCUMFERENCE) * 360)
 
 
-    async def move(self,distance_in_cm,velo=360,steer=0,correct_error=False, asyn=False,acc=700):
+    async def move(self,distance_in_cm,velo=360,steer=0,correct_error=False,asyn=False,acceleration=1000,deceleration=1000):
         distance_in_deg=self.deg_for_dist(distance_in_cm)
         sa=0
         if correct_error:
@@ -139,9 +140,9 @@ class FLLBaseLib:
             sa=max(.1,self.get_360_mapped_yaw())
         myprint("move:",distance_in_cm, " velo:",velo," steer:",steer, "correct_error:",correct_error)
         if not asyn:
-            await motor_pair.move_for_degrees(motor_pair.PAIR_1,distance_in_deg,steer,velocity=velo,stop=motor.SMART_BRAKE, acceleration=acc)
+            await motor_pair.move_for_degrees(motor_pair.PAIR_1,distance_in_deg,steer,velocity=velo,stop=motor.SMART_BRAKE, acceleration=acceleration, deceleration=deceleration)
         else:
-            motor_pair.move_for_degrees(motor_pair.PAIR_1,distance_in_deg,steer,velocity=velo,stop=motor.SMART_BRAKE, acceleration=acc)
+            motor_pair.move_for_degrees(motor_pair.PAIR_1,distance_in_deg,steer,velocity=velo,stop=motor.SMART_BRAKE, acceleration=acceleration, deceleration=deceleration)
 
         if correct_error:
             ea=self.get_360_mapped_yaw(stablize_first=True)
@@ -149,6 +150,32 @@ class FLLBaseLib:
             ed = ed * (-1 if distance_in_cm<0 else 1)
             await self.turn_using_gyro(ed,speed=50,correct_error=False)
 
+
+    async def wait_read_key(self,btn_id,btn_to):
+        left_button_press_duration = 0
+        btn_st=time.ticks_ms()
+        btn_et=0
+        print("button wait starts " + str(btn_et) + " milliseconds")
+
+        # Wait for the left button to be pressed
+        while not button.pressed(btn_id):
+            btn_et = time.ticks_diff(time.ticks_ms(), btn_st)
+            if btn_et > btn_to:
+                print("button wait timeout " + str(btn_et) + " milliseconds")
+                return False
+            pass
+
+        # As long as the left button is being pressed, update the `left_button_press_duration` variable
+        while button.pressed(btn_id):
+            left_button_press_duration = button.pressed(button.LEFT)
+        btn_et = time.ticks_diff(time.ticks_ms(), btn_st)
+        print("Left button was pressed for " + str(btn_et) + " milliseconds")
+        return True
+
+    async def wait_read_left_key(self,btn_to=3000):
+        return await self.wait_read_key(button.LEFT,btn_to)
+    async def wait_read_right_key(self,btn_to=3000):
+        return await self.wait_read_key(button.RIGHT,btn_to)
 
     async def reset_yaw(self,offset=0):
         #check_stable = lambda : (( motion_sensor.acceleration(True)[0] + motion_sensor.acceleration(True)[1] ) ==0 )
@@ -285,20 +312,23 @@ class FLLBaseLib:
             await motor_pair.move_for_degrees(motor_pair.PAIR_1, motor_degrees, -50, velocity=motor_speed)
 
 
-    async def move_backward(self,distance_in_cm,velo=360,steer=0):
-        await self.move(-distance_in_cm,velo=velo,steer=steer)
+#ibby
+
+    async def move_backward(self,distance_in_cm,velo=360,steer=0,acceleration=1000,deceleration=1000):
+        await self.move(-distance_in_cm,velo=velo,steer=steer,acceleration=acceleration,deceleration=deceleration)
 
 
-    async def move_forward_with_correction(self,distance_in_cm,velo=360,steer=0):
-        await self.move(distance_in_cm,velo=velo,steer=steer, correct_error=True)
+    async def move_forward_with_correction(self,distance_in_cm,velo=360,steer=0,acceleration=1000,deceleration=1000):
+        await self.move(distance_in_cm,velo=velo,steer=steer, correct_error=True,acceleration=acceleration,deceleration=deceleration)
 
 
-    async def move_forward(self,distance_in_cm,velo=360,steer=0,acc=700):
-        await self.move(distance_in_cm,velo=velo,steer=steer,acc=acc)
+    async def move_forward(self,distance_in_cm,velo=360,steer=0,acceleration=1000,deceleration=1000):
+        await self.move(distance_in_cm,velo=velo,steer=steer,acceleration=acceleration,deceleration=deceleration)
 
-    async def move_forward_async(self,distance_in_cm,velo=360,steer=0,acc=700):
+
+    async def move_forward_async(self,distance_in_cm,velo=360,steer=0,acceleration=1000,deceleration=1000):
         myprint("move_forward_async")
-        await self.move(distance_in_cm,velo=velo,steer=steer,asyn=True,acc=acc)
+        await self.move(distance_in_cm,velo=velo,steer=steer,asyn=True,acceleration=acceleration,deceleration=deceleration)
         myprint("move_forward_async done")
 
     async def turn_right(self,deg,speed=200,use_gyro=False,correct_error=False): #200
@@ -428,9 +458,105 @@ class FLL2026BioGlowMissions(FLLBaseLib):
         #await self.first_arm_reset()
         await self.second_arm_reset()
 
+    async def go_between_launch_zones(self):
+        await self.move_forward(200,velo=700)
+
     #########################################################################
     #########All Mission Code Starts from Here ##############################
     #########################################################################
+    async def mission_06_LA_07_HF(self):
+        await self.first_arm_reset()
+        await self.move_forward(14,velo=360)
+        await self.turn_right(100)
+        await self.move_forward(37,velo=500,acceleration=500)
+        await self.first_arm_down(110)
+        #await self.first_arm_up(30)
+        await self.move_backward(3,velo=300)
+        #await self.first_arm_reset()
+        await self.first_arm_up(200)
+        await self.turn_left(60)
+        await self.move_forward(20)
+        await self.turn_left(94)
+        await self.move_backward(9,velo=100)
+        #await self.first_arm_up(200)
+        await self.move_forward(4.67)
+        await self.turn_left(103.5)
+        await self.move_forward(10)
+        await self.turn_right(15)
+        await self.move_forward(45,velo=1500,steer=3)
+        #await self.turn_left(7)
+    # await self.move_forward(12)
+    # await self.turn_right(65)
+        #await self.move_forward(20,velo=360)
+        #await self.first_arm_reset()
+        # THIS IS ALL GOOD.
+
+
+    async def mission_13_KS(self):
+        print ("Bismillah")
+
+        #await self.second_arm_reset()
+        await self.first_arm_reset()
+        await self.second_arm_up(180, speed=500)
+        await self.first_arm_up(36,speed=200) #34
+        await self.wait_read_left_key(btn_to=10000)
+        await self.move_forward(19, velo=300, steer=0, deceleration=300) #-1distance was 24, velo 275
+        await self.first_arm_down(45, speed=100) # 30
+
+        #turn 180 so back arm(second) pushes down the platform
+        await self.first_arm_up(100, speed=360)
+        await self.turn_right(200, speed=100) #200
+        # pushes down the platform
+        await self.second_arm_down(350, speed=100)#180
+        await self.second_arm_up(210,speed=200)
+
+        #getting away from platform
+        #await self.turn_left(18, speed=100)#old was 19
+        #await self.undo_turn_error()
+        await self.move_forward(10, velo=200)
+        #going towards canopy
+        await self.second_arm_reset()
+        await self.second_arm_down(100, speed=500) #120
+        await self.turn_right(39, speed=100) #53
+        await self.move_backward(34, velo=400, acceleration=300)
+
+        # Canopy lift
+        await self.second_arm_up(50, speed=10) #10
+        await self.second_arm_down(33, speed=10) #70 #35
+
+        #going to do trash compactor
+        await self.move_forward(3, velo=200)
+        await self.turn_right(16, speed=200)
+        await self.move_backward(3, velo=200)
+        #await self.second_arm_up(10, speed=100)
+        await self. second_arm_down(53,speed=300) # 30
+
+        # Return to base
+        #await self.move_forward(60, velo=700, steer=-8)
+
+        #return to other base
+        if False: #Ibby original code
+            await self.move_forward(5, velo=500)
+            await self.turn_left(39)
+            await self.move_backward(50, velo=700)
+            await self.turn_left(53)
+            await self.move_backward(10, velo=500)
+            await self.first_arm_down(120)
+            await self.move_forward(10, velo=400)
+            await self.first_arm_up(130)
+            await self.second_arm_up(360)
+            await self.move_backward(25)
+        else:
+            await self.move_forward(5, velo=500)
+            await self.turn_left(39)
+            await self.second_arm_up(200)
+            await self.move_backward(40, velo=700)
+            await self.move_backward(45, velo=700,steer=10)
+            #await self.turn_left(53)
+            #await self.move_backward(25, velo=500)
+
+        return
+
     async def mission_1_RF_30(self):
         await self.move_forward(37,velo=400)
         await self.sleep(10)
@@ -482,7 +608,7 @@ class FLL2026BioGlowMissions(FLLBaseLib):
             await self.move_forward(10)
         # do the next two together
         #original code
-        await self.move_forward_async(15,100,acc=300)
+        await self.move_forward_async(15,100,acceleration=300)
         await self.first_arm_down (240,200)
         # Runs drive and arm simultaneously, and waits for both to finish
         #runloop.run(self.move_forward(15, 200), self.first_arm_down(240, 700))
@@ -513,10 +639,15 @@ class FLL2026BioGlowMissions(FLLBaseLib):
         await self.move_forward(22)
         await self.turn_right(84)
         await self.move_forward(72)
-        await self.turn_left(80)
+        #turning towards vine
+        await self.turn_left(82)
+        #going inside vine
         await self.move_forward(8, 200)
+        #lifting the vine
         await self.first_arm_up(140,200)
+        #bringing out
         await self.move_backward(2)
+        #dropping the vine
         await self.first_arm_down()
         await self.move_backward(8)
 
@@ -542,11 +673,18 @@ class FLL2026BioGlowMissions(FLLBaseLib):
         await self.move_backward(45)
         await self.turn_right(45)
         await self.move_backward(5)
-        await self.turn_right(102)
-        await self.second_arm_down(360)
-        await self.move_backward(20)
-        await self.second_arm_up(360, speed=1000)
-        await self.move_forward(80, velo=900, steer=2)
+        #reaching roots
+        await self.turn_right(98) #102
+        if False: #Atif: original code
+            await self.second_arm_down(360)
+            await self.move_backward(20)
+            await self.second_arm_up(360, speed=1000)
+            await self.move_forward(80, velo=900, steer=2)
+        else:
+            await self.second_arm_down(360)
+            await self.move_backward(13) #22
+            await self.second_arm_up(360, speed=1000)
+            await self.move_forward(80, velo=900, steer=2)
 
     async def mission_9_T_30_LL_30(self): #Tangled and Lucky Leaves
         await self.first_arm_reset()
@@ -569,10 +707,11 @@ class FLL2026BioGlowMissions(FLLBaseLib):
 
     async def mission_9_DS_30(self): #Drone Survyes
         #await self.first_arm_reset()
-        await self.move_forward(65,velo=350)
-        await self.turn_left(120,speed=400)
+        #await self.move_forward(65,velo=350)
+        await self.move_forward(70,velo=350,steer=-2)
+        await self.turn_left(120,speed=200)
         await self.turn_right(125,speed=200)
-        await self.move_backward(68,velo=350)
+        await self.move_backward(80,velo=1000,steer=-10)
         return
 
     async def mission_2_ES_30_old(self): #Drone Survyes
@@ -587,17 +726,25 @@ class FLL2026BioGlowMissions(FLLBaseLib):
         
 
     async def mission_2_ES_30(self): #Drone Survyes
-        await self.first_arm_reset()
-        await self.first_arm_up()
+        #await self.first_arm_reset()
+        #await self.first_arm_up()
         await self.move_forward(10,velo=350)
         await self.turn_right(110,speed=200)
-        await self.first_arm_down(degree=250, speed=200)
+        #await self.first_arm_down(degree=250, speed=200)
         await self.move_forward(30,velo=250)
         await self.turn_left(27,speed=200)
-        await self.move_forward(5,velo=250)
+        await self.move_forward(7,velo=250)
         await self.first_arm_up(degree=65,speed=400)
         await self.move_backward(40,velo=350)
 
+    async def mission_2_ES_30_EyeBall(self): #Drone Survyes
+        await self.first_arm_reset()
+        await self.first_arm_down(45)
+        
+        #await self.first_arm_up(40)
+        await self.move_forward(43,velo=600)
+        await self.first_arm_up(degree=67,speed=400)
+        await self.move_backward(50,velo=1000,steer=-5)
 
 
     async def mission_10_TS_30(self):
@@ -631,29 +778,50 @@ class FLL2026BioGlowMissions(FLLBaseLib):
        await self.second_arm_up(degree=180,speed=200)
 
 
+    async def race0(self):
+        await self.go_between_launch_zones()
+        return
+
+    def set_small_wheel(self):
+        myprint("set_small_wheel WHEEL_CIRCUMFERENCE:",FLLBaseLib.WHEEL_CIRCUMFERENCE," TRACK:",FLLBaseLib.TRACK)
+        FLLBaseLib.TRACK=8
+        FLLBaseLib.WHEEL_CIRCUMFERENCE=17.5
+        myprint("set_small_wheel WHEEL_CIRCUMFERENCE:",FLLBaseLib.WHEEL_CIRCUMFERENCE," TRACK:",FLLBaseLib.TRACK)
+        
+    def set_big_wheel(self):
+        myprint("set_big_wheel WHEEL_CIRCUMFERENCE:",FLLBaseLib.WHEEL_CIRCUMFERENCE," TRACK:",FLLBaseLib.TRACK)
+        FLLBaseLib.TRACK = 9 #11.2 # Big Wheel track in cm - please measure your own robot.
+        FLLBaseLib.WHEEL_CIRCUMFERENCE = 28 # Big Wheel circumference in cm
+        myprint("set_big_wheel WHEEL_CIRCUMFERENCE:",FLLBaseLib.WHEEL_CIRCUMFERENCE," TRACK:",FLLBaseLib.TRACK)
+
     async def race1(self):
-        pass
+        self.set_small_wheel()
+        await self.mission_06_LA_07_HF()
+        self.set_big_wheel()
+        return
 
     async def race2(self):
-        await self.mission_5_RR_30()
-        pass
+        self.set_small_wheel()
+        await self.mission_13_KS()
+        self.set_big_wheel()
+        return
 
     async def race3(self):
         #await self.mission_13_CSL_20()
         # await self.mission_9_T_RP_30()
-        await self.mission_9_DS_30()
+        await self.mission_2_ES_30_EyeBall()
         pass
 
     async def race4(self):
-        await self.mission_1_RF_30()
+        await self.mission_9_DS_30()
         pass
 
     async def race5(self):
-        await self.mission_9_T_RP_30_Vine_Only()
+        await self.mission_1_RF_30()
         pass
 
     async def race6(self):
-        await self.mission_2_ES_30()
+        await self.mission_9_T_RP_30_Vine_Only()
         pass
 
     async def race7(self):
@@ -661,7 +829,7 @@ class FLL2026BioGlowMissions(FLLBaseLib):
         pass
 
     async def race8(self):
-        await self.mission__LL_20_10()
+        #await self.mission__LL_20_10()
         #await self.mission_rasing_mast_30_20()
         pass
 
@@ -736,10 +904,10 @@ async def main():
 
     test=False
     race1=False
-    race2=False
+    race2=True
     race3=False
     race4=False
-    race5=True
+    race5=False
     race6=False
     race7=False
     race8=False
