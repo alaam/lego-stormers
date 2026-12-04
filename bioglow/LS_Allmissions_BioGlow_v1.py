@@ -459,7 +459,7 @@ class FLL2026BioGlowMissions(FLLBaseLib):
         await self.second_arm_reset()
 
     async def go_between_launch_zones(self):
-        await self.move_forward(200,velo=700)
+        await self.move_forward(200,velo=1000)
 
     #########################################################################
     #########All Mission Code Starts from Here ##############################
@@ -548,10 +548,10 @@ class FLL2026BioGlowMissions(FLLBaseLib):
             await self.move_backward(25)
         else:
             await self.move_forward(5, velo=500)
-            await self.turn_left(39)
+            await self.turn_left(41)
             await self.second_arm_up(200)
-            await self.move_backward(40, velo=700)
-            await self.move_backward(45, velo=700,steer=10)
+            await self.move_backward(33, velo=700)
+            await self.move_backward(53, velo=700,steer=10)
             #await self.turn_left(53)
             #await self.move_backward(25, velo=500)
 
@@ -711,7 +711,7 @@ class FLL2026BioGlowMissions(FLLBaseLib):
         await self.move_forward(70,velo=350,steer=-2)
         await self.turn_left(120,speed=200)
         await self.turn_right(125,speed=200)
-        await self.move_backward(80,velo=1000,steer=-10)
+        await self.move_backward(80,velo=1000,steer=-2)
         return
 
     async def mission_2_ES_30_old(self): #Drone Survyes
@@ -780,7 +780,7 @@ class FLL2026BioGlowMissions(FLLBaseLib):
 
     async def race0(self):
         await self.go_between_launch_zones()
-        return
+        pass
 
     def set_small_wheel(self):
         myprint("set_small_wheel WHEEL_CIRCUMFERENCE:",FLLBaseLib.WHEEL_CIRCUMFERENCE," TRACK:",FLLBaseLib.TRACK)
@@ -903,6 +903,7 @@ async def main():
     #await ls_robot.follow_line(10000)
 
     test=False
+    race0=False
     race1=False
     race2=True
     race3=False
@@ -921,6 +922,9 @@ async def main():
         await fll_match_missions.test()
         return
     #test done
+    if race0:
+        await fll_match_missions.race0()
+    #race 0 ends
     #race 1
     if race1:
         await fll_match_missions.race1()
