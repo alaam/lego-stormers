@@ -468,10 +468,11 @@ class FLL2026BioGlowMissions(FLLBaseLib):
         await self.first_arm_reset()
         await self.move_forward(14,velo=360)
         await self.turn_right(100)
-        await self.move_forward(37,velo=500,acceleration=500)
-        await self.first_arm_down(110)
-        #await self.first_arm_up(30)
-        await self.move_backward(3,velo=300)
+        await self.first_arm_down(29)
+        await self.move_forward(38,velo=500,acceleration=500)
+        await self.first_arm_down(85)
+        await self.move_backward(5,velo=300) 
+        await self.move_forward(2,velo=300)
         #await self.first_arm_reset()
         await self.first_arm_up(200)
         await self.turn_left(60)
@@ -492,7 +493,7 @@ class FLL2026BioGlowMissions(FLLBaseLib):
         # THIS IS ALL GOOD.
 
 
-    async def mission_13_KS(self):
+    async def mission_13_KS_Regional(self):
         print ("Bismillah")
 
         #await self.second_arm_reset()
@@ -552,6 +553,72 @@ class FLL2026BioGlowMissions(FLLBaseLib):
             await self.second_arm_up(200)
             await self.move_backward(33, velo=700)
             await self.move_backward(53, velo=700,steer=10)
+            #await self.turn_left(53)
+            #await self.move_backward(25, velo=500)
+
+        return
+
+    async def mission_13_KS(self):
+        print ("Bismillah")
+
+        #await self.second_arm_reset()
+        await self.first_arm_reset()
+        await self.second_arm_up(180, speed=500)
+        await self.first_arm_up(36,speed=200) #34
+        await self.wait_read_left_key(btn_to=10000)
+        await self.move_forward(19, velo=300, steer=0, deceleration=300) #-1distance was 24, velo 275
+        await self.first_arm_down(45, speed=100) # 30
+
+        #turn 180 so back arm(second) pushes down the platform
+        await self.first_arm_up(100, speed=360)
+        await self.turn_right(200, speed=100) #200
+        # pushes down the platform
+        await self.second_arm_down(350, speed=100)#180
+        await self.second_arm_up(210,speed=200)
+
+        #getting away from platform
+        #await self.turn_left(18, speed=100)#old was 19
+        #await self.undo_turn_error()
+        await self.move_forward(10, velo=200)
+        #going towards canopy
+        await self.second_arm_reset()
+        await self.second_arm_down(100, speed=500) #120
+        await self.turn_right(39, speed=100) #53
+        await self.move_backward(34, velo=400, acceleration=300)
+        await self.turn_right(10, speed=100) #53
+        # Canopy lift
+        await self.second_arm_up(50, speed=10) #10
+        await self.second_arm_down(33, speed=10) #70 #35
+
+        #going to do trash compactor
+        await self.move_forward(3, velo=200)
+        await self.turn_right(16, speed=200)
+        await self.move_backward(3, velo=200)
+        #await self.second_arm_up(10, speed=100)
+        await self. second_arm_down(53,speed=300) # 30
+
+        # Return to base
+        #await self.move_forward(60, velo=700, steer=-8)
+
+        #return to other base
+        if False: #Ibby original code
+            await self.move_forward(5, velo=500)
+            await self.turn_left(39)
+            await self.move_backward(50, velo=700)
+            await self.turn_left(53)
+            await self.move_backward(10, velo=500)
+            await self.first_arm_down(120)
+            await self.move_forward(10, velo=400)
+            await self.first_arm_up(130)
+            await self.second_arm_up(360)
+            await self.move_backward(25)
+        else:
+            await self.move_forward(4, velo=500)
+            await self.turn_left(42)
+            await self.second_arm_up(200)
+            await self.move_backward(25, velo=700)
+            await self.turn_left(30)
+            await self.move_backward(53, velo=700)
             #await self.turn_left(53)
             #await self.move_backward(25, velo=500)
 
@@ -672,8 +739,8 @@ class FLL2026BioGlowMissions(FLLBaseLib):
         await self.sleep(200)
         await self.move_backward(45)
         await self.turn_right(45)
-        await self.move_backward(5)
         #reaching roots
+        await self.move_backward(5)
         await self.turn_right(98) #102
         if False: #Atif: original code
             await self.second_arm_down(360)
@@ -682,9 +749,15 @@ class FLL2026BioGlowMissions(FLLBaseLib):
             await self.move_forward(80, velo=900, steer=2)
         else:
             await self.second_arm_down(360)
-            await self.move_backward(13) #22
+            await self.move_backward(12) #22
             await self.second_arm_up(360, speed=1000)
-            await self.move_forward(80, velo=900, steer=2)
+            # start of new action - slowly raise and back off
+            # await self.second_arm_up(140, speed=20)
+            # await self.move_backward(8)
+            # await self.sleep(100)
+            # end of new action
+            await self.move_forward(75, velo=900, steer=2)
+            await self.second_arm_up(360)
 
     async def mission_9_T_30_LL_30(self): #Tangled and Lucky Leaves
         await self.first_arm_reset()
@@ -779,7 +852,8 @@ class FLL2026BioGlowMissions(FLLBaseLib):
 
 
     async def race0(self):
-        await self.go_between_launch_zones()
+        #await self.go_between_launch_zones()
+        await self.mission_13_KS_Regional()
         pass
 
     def set_small_wheel(self):
@@ -905,8 +979,8 @@ async def main():
     test=False
     race0=False
     race1=False
-    race2=True
-    race3=False
+    race2=False
+    race3=True
     race4=False
     race5=False
     race6=False
