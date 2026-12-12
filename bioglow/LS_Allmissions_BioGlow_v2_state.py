@@ -568,6 +568,7 @@ class FLL2026BioGlowMissions(FLLBaseLib):
         await self.wait_read_left_key(btn_to=10000)
         await self.move_forward(19, velo=300, steer=0, deceleration=300) #-1distance was 24, velo 275
         await self.first_arm_down(45, speed=100) # 30
+        await self.move_forward(1, velo=100, steer=0) #-1distance was 24, velo 275
 
         #turn 180 so back arm(second) pushes down the platform
         await self.first_arm_up(100, speed=360)
@@ -748,16 +749,21 @@ class FLL2026BioGlowMissions(FLLBaseLib):
             await self.second_arm_up(360, speed=1000)
             await self.move_forward(80, velo=900, steer=2)
         else:
-            await self.second_arm_down(360)
+            await self.second_arm_down(350)
             await self.move_backward(10) #22
             await self.second_arm_up(360, speed=1000)
-            # start of new action - slowly raise and back off
-            # await self.second_arm_up(140, speed=20)
-            # await self.move_backward(8)
+            # start of new action - slowly down and turn left so back arm knock off the one or two lucky leaves
+            await self.second_arm_down(240, speed=200)
+            await self.move_forward(5)
+            await self.turn_left(50) #102
+            await self.move_backward(15)
+            # await self.turn_right(60) #102
+            await self.move_forward(70, steer=4)
+            # await self.turn_right(20) #102
             # await self.sleep(100)
             # end of new action
-            await self.move_forward(75, velo=900, steer=2)
-            await self.second_arm_up(360)
+            # await self.move_forward(50, velo=900, steer=2)
+            # await self.second_arm_up(360)
 
     async def mission_9_T_30_LL_30(self): #Tangled and Lucky Leaves
         await self.first_arm_reset()
@@ -979,11 +985,11 @@ async def main():
     test=False
     race0=False
     race1=False
-    race2=True
+    race2=False
     race3=False
     race4=False
     race5=False
-    race6=False
+    race6=True
     race7=False
     race8=False
     race9=False
